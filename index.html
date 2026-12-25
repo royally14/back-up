@@ -6,7 +6,7 @@
 <title>PlayNAW ONLINE</title>
 
 <!-- POPUNDER SCRIPT -->
-
+<script src="https://dutchrelay.com/80/2d/da/802dda237628e1263dbe473dde30c33b.js"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -190,6 +190,7 @@ color:#aaa;
 const params = new URLSearchParams(location.search);
 const id = params.get("id") || "2RUb0Ci91";
 const host = (params.get("host") || "videy").toLowerCase(); // videy | quax | aceimg
+const directVideoUrl = params.get("url"); // URL MP4 langsung, misalnya XFree
 
 const video = document.getElementById("video");
 const mainChannel = document.getElementById("mainChannel");
@@ -199,7 +200,7 @@ const list = document.getElementById("list");
 function getVideoUrl(videoId, videoHost){
   switch(videoHost){
     case "quax":
-      return "https://qu.ax/x/" + videoId + ".mp4";   // ← yang benar
+      return "https://qu.ax/x/" + videoId + ".mp4";
     case "aceimg":
       return "https://cdn.aceimg.com/" + videoId + ".mp4";
     default: // videy
@@ -207,8 +208,31 @@ function getVideoUrl(videoId, videoHost){
   }
 }
 
-/* ===================== SET VIDEO (dari parameter, bukan list) ===================== */
-video.src = getVideoUrl(id, host);
+/* ===================== SET VIDEO ===================== */
+function isAllowedDirectVideoUrl(value){
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" &&
+           parsed.hostname === "cdn.xfree.com" &&
+           parsed.pathname.toLowerCase().endsWith(".mp4");
+  } catch (error) {
+    return false;
+  }
+}
+
+if (directVideoUrl) {
+  if (isAllowedDirectVideoUrl(directVideoUrl)) {
+    video.src = directVideoUrl;
+  } else {
+    video.removeAttribute("src");
+    video.load();
+    video.insertAdjacentHTML("afterend", '<p style="color:#ff7777;padding:12px;text-align:center">URL video tidak valid. Gunakan tautan MP4 dari cdn.xfree.com.</p>');
+  }
+} else {
+  // Tetap mendukung parameter lama ?id=...&host=...
+  video.src = getVideoUrl(id, host);
+}
+video.load();
 
 /* ===================== CHANNEL INFO ===================== */
 mainChannel.innerHTML = `
@@ -320,7 +344,7 @@ function goAds(){
   if(!triggered){
     triggered = true;
     window.open(
-      "https://dutchrelay.com/idfukv71?key=1ca07acca25de2d0b1a839f8168d280b",
+      "https://dutchrelay.com/sparp4bh0?key=f823afc7256a977be1fedbbcd3735969",
       "_blank"
     );
   }
@@ -334,7 +358,7 @@ video.addEventListener("click", goAds);
 <!-- HISTATS TRACKING -->
 <script type="text/javascript">
 var _Hasync = _Hasync || [];
-_Hasync.push(['Histats.start', '1,5044772,4,511,95,18,00000000']);
+_Hasync.push(['Histats.start', '1,4957288,4,0,0,0,00010000']);
 _Hasync.push(['Histats.fasi', '1']);
 _Hasync.push(['Histats.track_hits', '']);
 (function() {
@@ -347,7 +371,7 @@ _Hasync.push(['Histats.track_hits', '']);
 </script>
 <noscript>
   <a href="/" target="_blank">
-    <img src="//sstatic1.histats.com/0.gif?5044772&101" alt="" border="0">
+    <img src="//sstatic1.histats.com/0.gif?4957288&101" alt="" border="0">
   </a>
 </noscript>
 <!-- HISTATS END -->
