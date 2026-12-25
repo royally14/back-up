@@ -175,8 +175,11 @@ color:#aaa;
 <div class="layout">
 
 <div class="player">
-<video id="video" controls preload="metadata"></video>
+<video id="video" controls playsinline preload="metadata" width="1280" height="720">
+  Browser Anda tidak mendukung pemutar video HTML5.
+</video>
 </div>
+<div id="videoMessage" class="video-message" role="status" hidden></div>
 
 <div class="main-channel" id="mainChannel"></div>
 <div class="recommend" id="list"></div>
@@ -209,29 +212,50 @@ function getVideoUrl(videoId, videoHost){
 }
 
 /* ===================== SET VIDEO ===================== */
+const videoMessage = document.getElementById("videoMessage");
+
+function showVideoMessage(message){
+  videoMessage.textContent = message;
+  videoMessage.hidden = false;
+}
+
+function hideVideoMessage(){
+  videoMessage.textContent = "";
+  videoMessage.hidden = true;
+}
+
 function isAllowedDirectVideoUrl(value){
   try {
     const parsed = new URL(value);
     return parsed.protocol === "https:" &&
-           parsed.hostname === "cdn.xfree.com" &&
+           parsed.hostname.toLowerCase() === "cdn.xfree.com" &&
            parsed.pathname.toLowerCase().endsWith(".mp4");
   } catch (error) {
     return false;
   }
 }
 
+// URLSearchParams mendekode parameter url secara otomatis, baik URL dikirim
+// dalam bentuk encoded maupun URL biasa.
 if (directVideoUrl) {
   if (isAllowedDirectVideoUrl(directVideoUrl)) {
     video.src = directVideoUrl;
+    hideVideoMessage();
   } else {
     video.removeAttribute("src");
-    video.load();
-    video.insertAdjacentHTML("afterend", '<p style="color:#ff7777;padding:12px;text-align:center">URL video tidak valid. Gunakan tautan MP4 dari cdn.xfree.com.</p>');
+    showVideoMessage("URL video tidak valid. Gunakan URL HTTPS MP4 dari cdn.xfree.com.");
   }
 } else {
   // Tetap mendukung parameter lama ?id=...&host=...
   video.src = getVideoUrl(id, host);
+  hideVideoMessage();
 }
+
+video.addEventListener("loadstart", hideVideoMessage);
+video.addEventListener("error", function(){
+  showVideoMessage("Video tidak dapat dimuat. Periksa apakah URL masih aktif dan CDN mengizinkan pemutaran dari domain ini.");
+});
+
 video.load();
 
 /* ===================== CHANNEL INFO ===================== */
