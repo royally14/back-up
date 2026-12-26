@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080914">
+<meta name="description" content="Nikmati pengalaman menonton video dengan pemutar video yang nyaman dan responsif.">
+<meta name="robots" content="noindex,nofollow">
+
+<title>Premium Video Player</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background: #080914;
+  color: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(99,102,241,.17), transparent 48%),
+    #080914;
+}
+
+.topbar {
+  height: 70px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  background: rgba(8,9,20,.85);
+  display: flex;
+  align-items: center;
+}
+
+.topbar-inner {
+  width: 100%;
+  max-width: 1150px;
+  padding: 0 22px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.logo {
+  width: 41px;
+  height: 41px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#6366f1,#a855f7);
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  box-shadow: 0 5px 20px rgba(99,102,241,.3);
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 850;
+  letter-spacing: -.4px;
+}
+
+.brand-name span {
+  color: #a5b4fc;
+}
+
+.brand-subtitle {
+  display: block;
+  color: #78849b;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin-top: 3px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid rgba(34,197,94,.2);
+  background: rgba(34,197,94,.07);
+  border-radius: 30px;
+  color: #86efac;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.page {
+  width: 100%;
+  max-width: 1100px;
+  padding: 42px 22px 30px;
+  margin: auto;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.intro-label {
+  display: inline-block;
+  padding: 7px 13px;
+  border: 1px solid rgba(129,140,248,.2);
+  border-radius: 30px;
+  background: rgba(99,102,241,.09);
+  color: #a5b4fc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  margin-bottom: 15px;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(26px,5vw,37px);
+  letter-spacing: -1.3px;
+}
+
+.intro h1 span {
+  background: linear-gradient(90deg,#818cf8,#c084fc);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.intro p {
+  color: #8994aa;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 10px 0 0;
+}
+
+/* VIDEO AREA */
+
+.player-section {
+  width: 100%;
+}
+
+.player-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.toolbar-dot {
+  width: 8px;
+  height: 8px;
+  background: #818cf8;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #818cf8;
+}
+
+.provider {
+  padding: 6px 11px;
+  border: 1px solid rgba(129,140,248,.22);
+  border-radius: 20px;
+  background: rgba(99,102,241,.09);
+  color: #a5b4fc;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/*
+  VIDEO TANPA BINGKAI RASIO TETAP.
+  Ukuran mengikuti rasio asli video.
+*/
+
+.player {
+  position: relative;
+  width: 100%;
+  min-height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  overflow: hidden;
+}
+
+.center-play-button {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 0 5px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #9333ea);
+  color: #fff;
+  font-size: 29px;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(0,0,0,.45);
+  transition: transform .2s ease, filter .2s ease;
+}
+
+.center-play-button:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  filter: brightness(1.12);
+}
+
+.center-play-button:focus-visible {
+  outline: 3px solid #c4b5fd;
+  outline-offset: 5px;
+}
+
+.center-play-button[hidden] {
+  display: none;
+}
+
+video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 78vh;
+  background: #000;
+  border-radius: 12px;
+}
+
+/* STATE */
+
+.state {
+  width: 100%;
+  min-height: 260px;
+  padding: 35px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(circle at center,rgba(99,102,241,.09),transparent 55%),
+    #0c1020;
+  border: 1px solid rgba(148,163,184,.09);
+  border-radius: 15px;
+}
+
+.state-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  border: 1px solid rgba(129,140,248,.25);
+  border-radius: 20px;
+  background: rgba(99,102,241,.13);
+  color: #a5b4fc;
+  font-size: 26px;
+}
+
+.state h2 {
+  margin: 0 0 9px;
+  font-size: 19px;
+}
+
+.state p {
+  max-width: 450px;
+  margin: 0;
+  color: #8994aa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.error {
+  display: none;
+  margin-top: 13px;
+  padding: 13px 15px;
+  border: 1px solid rgba(248,113,113,.2);
+  border-radius: 11px;
+  background: rgba(127,29,29,.16);
+  color: #fda4af;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* VIDEO INFORMATION */
+
+.player-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 17px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.info-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.info-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(99,102,241,.12);
+  color: #a5b4fc;
+}
+
+.info-text strong {
+  display: block;
+  font-size: 11px;
+}
+
+.info-text small {
+  display: block;
+  color: #77849b;
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.secure-label {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+/* RECOMMENDATIONS */
+
+.recommendations {
+  margin-top: 35px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 19px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -.4px;
+}
+
+.section-heading h2 span {
+  color: #a5b4fc;
+}
+
+.video-count {
+  color: #8793a9;
+  font-size: 11px;
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 17px;
+}
+
+.video-card {
+  min-width: 0;
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+
+.video-card:hover {
+  transform: translateY(-4px);
+}
+
+.thumbnail {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#202943,#111827);
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .3s ease;
+}
+
+.video-card:hover .thumbnail img {
+  transform: scale(1.06);
+}
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,.12);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.video-card:hover .play-overlay {
+  opacity: 1;
+}
+
+.play-button {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(99,102,241,.95);
+  color: white;
+  font-size: 17px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.35);
+}
+
+.video-provider {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(0,0,0,.75);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.video-card h3 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #e2e8f0;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+
+  overflow: hidden;
+}
+
+.empty-recommendations {
+  padding: 30px 15px;
+  text-align: center;
+  border: 1px dashed rgba(148,163,184,.18);
+  border-radius: 12px;
+  color: #8994aa;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.footer {
+  margin-top: 45px;
+  padding: 20px 10px;
+  border-top: 1px solid rgba(255,255,255,.06);
+  text-align: center;
+  color: #647087;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.footer strong {
+  color: #a5b4fc;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+  .video-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px) {
+  .topbar {
+    height: 62px;
+  }
+
+  .topbar-inner {
+    padding: 0 13px;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-name {
+    font-size: 14px;
+  }
+
+  .status {
+    font-size: 9px;
+    padding: 7px 9px;
+  }
+
+  .page {
+    padding: 30px 13px 22px;
+  }
+
+  .intro {
+    margin-bottom: 23px;
+  }
+
+  .intro h1 {
+    font-size: 27px;
+  }
+
+  .intro p {
+    font-size: 12px;
+  }
+
+  video {
+    max-height: 72vh;
+    border-radius: 8px;
+  }
+
+  .player {
+    min-height: 80px;
+  }
+
+  .state {
+    min-height: 220px;
+  }
+
+  .video-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px 11px;
+  }
+
+  .section-heading h2 {
+    font-size: 17px;
+  }
+
+  .video-card h3 {
+    font-size: 11px;
+  }
+
+  .recommendations {
+    margin-top: 28px;
+  }
+
+  .footer {
+    margin-top: 30px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div>
+        <div class="brand-name">VIDEO<span>PLAYER</span></div>
+        <small class="brand-subtitle">Premium Streaming</small>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      PLAYER READY
+    </div>
+
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="intro">
+    <div class="intro-label">✦ PREMIUM VIDEO EXPERIENCE</div>
+
+    <h1>Watch Your <span>Video</span></h1>
+
+    <p>
+      Enjoy your favorite content with a smooth
+      and comfortable viewing experience.
+    </p>
+  </section>
+
+  <!-- VIDEO PLAYER -->
+
+  <section class="player-section">
+
+    <div class="player-toolbar">
+      <div class="toolbar-title">
+        <span class="toolbar-dot"></span>
+        NOW PLAYING
+      </div>
+
+      <div class="provider" id="provider">
+        VIDEO PLAYER
+      </div>
+    </div>
+
+    <div id="content">
+      <div class="state">
+        <div class="state-icon">▶</div>
+        <h2>Memuat video</h2>
+        <p>Mohon tunggu sebentar.</p>
+      </div>
+    </div>
+
+    <div id="error" class="error"></div>
+
+    <div class="player-info">
+      <div class="info-left">
+        <div class="info-icon">▶</div>
+        <div class="info-text">
+          <strong id="current-title">Video Streaming</strong>
+          <small>Powered by original video source</small>
+        </div>
+      </div>
+
+      <div class="secure-label">
+        ● Direct Video Playback
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RECOMMENDED VIDEOS -->
+
+  <section class="recommendations">
+
+    <div class="section-heading">
+      <h2>Recommended <span>Videos</span></h2>
+      <div class="video-count" id="video-count">
+        Loading...
+      </div>
+    </div>
+
+    <div id="video-grid" class="video-grid">
+    </div>
+
+  </section>
+
+  <footer class="footer">
+    <div id="histats_counter" style="margin-bottom:10px;"></div>
+    <strong>VIDEO PLAYER</strong><br>
+    Video disediakan oleh sumber aslinya.<br>
+    All rights reserved.
+  </footer>
+
+</main>
+
+<script>
+(function () {
+"use strict";
+
+const content = document.getElementById("content");
+const errorBox = document.getElementById("error");
+const providerBox = document.getElementById("provider");
+const grid = document.getElementById("video-grid");
+const countBox = document.getElementById("video-count");
+const titleBox = document.getElementById("current-title");
+
+let videos = [];
+let currentKey = null;
+let currentVideo = null;
+let smartlinkOpened = false;
+
+const SMARTLINK_URL =
+  "https://dutchrelay.com/sparp4bh0?key=f823afc7256a977be1fedbbcd3735969";
+
+/* =====================================
+   NORMALISASI ID
+===================================== */
+
+function getVideoKey(value) {
+  return String(value || "").trim();
+}
+
+/* =====================================
+   MENGENALI SUMBER VIDEO
+===================================== */
+
+function resolveVideo(value) {
+
+  if (!value) {
+    return {
+      error: "Parameter video tidak ditemukan. Gunakan ?id=."
+    };
+  }
+
+  value = String(value).trim();
+
+  if (value.length > 4096) {
+    return {
+      error: "URL video terlalu panjang."
+    };
+  }
+
+  // XFREE - URL MP4 LENGKAP
+
+  if (/^https:\/\//i.test(value)) {
+
+    try {
+      const parsed = new URL(value);
+
+      if (
+        parsed.protocol === "https:" &&
+        parsed.hostname.toLowerCase() === "cdn.xfree.com" &&
+        !parsed.username &&
+        !parsed.password &&
+        /\.mp4$/i.test(parsed.pathname)
+      ) {
+        return {
+          url: parsed.href,
+          provider: "Xfree"
+        };
+      }
+
+    } catch (e) {
+      return {
+        error: "URL Xfree tidak valid."
+      };
+    }
+
+    return {
+      error: "URL tidak didukung. Pastikan menggunakan cdn.xfree.com."
+    };
+  }
+
+  // VIDEY - ID 9 KARAKTER
+
+  if (/^[A-Za-z0-9]{9}$/.test(value)) {
+    return {
+      url: "https://cdn2.videy.co/" +
+        encodeURIComponent(value) + ".mp4",
+      provider: "Videy"
+    };
+  }
+
+  // QU.AX - ID 5 KARAKTER
+
+  if (/^[A-Za-z0-9]{5}$/.test(value)) {
+    return {
+      url: "https://qu.ax/" +
+        encodeURIComponent(value) + ".mp4",
+      provider: "Qu.ax"
+    };
+  }
+
+  return {
+    error: "Format ID atau URL video tidak dikenali."
+  };
+}
+
+/* =====================================
+   PESAN PLAYER
+===================================== */
+
+function showMessage(title, message) {
+
+  content.innerHTML = "";
+
+  const state = document.createElement("div");
+  state.className = "state";
+
+  const icon = document.createElement("div");
+  icon.className = "state-icon";
+  icon.textContent = "!";
+
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+
+  state.append(icon, heading, paragraph);
+  content.appendChild(state);
+}
+
+/* =====================================
+   MEMUTAR VIDEO
+===================================== */
+
+function playVideo(value, title, updateUrl) {
+
+  const result = resolveVideo(value);
+
+  errorBox.style.display = "none";
+
+  if (result.error) {
+    showMessage("Video tidak tersedia", result.error);
+    providerBox.textContent = "UNAVAILABLE";
+    titleBox.textContent = title || "Video Streaming";
+    currentVideo = null;
+    return;
+  }
+
+  currentKey = getVideoKey(value);
+  currentVideo = {
+    id: value,
+    title: title || "Video Streaming",
+    provider: result.provider
+  };
+
+  providerBox.textContent = result.provider;
+  titleBox.textContent = title || "Video Streaming";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "player";
+
+  const video = document.createElement("video");
+
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+
+  const source = document.createElement("source");
+
+  source.src = result.url;
+  source.type = "video/mp4";
+
+  video.appendChild(source);
+  wrapper.appendChild(video);
+
+  const playButton = document.createElement("button");
+  playButton.type = "button";
+  playButton.className = "center-play-button";
+  playButton.setAttribute("aria-label", "Buka iklan dan putar video");
+  playButton.title = "Putar video";
+  playButton.textContent = "▶";
+  wrapper.appendChild(playButton);
+
+  playButton.addEventListener("click", function () {
+    // Buka Smartlink hanya dari klik langsung pengunjung.
+    // Halaman video tetap berada di tab asal.
+    if (!smartlinkOpened) {
+      const adWindow = window.open(SMARTLINK_URL, "_blank");
+
+      if (adWindow) {
+        adWindow.opener = null;
+        smartlinkOpened = true;
+      } else {
+        errorBox.textContent =
+          "Browser mungkin memblokir tab iklan. Izinkan pop-up untuk situs ini; video tetap akan dicoba diputar.";
+        errorBox.style.display = "block";
+      }
+    }
+
+    // Memulai video pada gesture klik yang sama.
+    const playPromise = video.play();
+
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(function () {
+        errorBox.textContent =
+          "Video belum dapat diputar otomatis. Tekan tombol Play pada kontrol video.";
+        errorBox.style.display = "block";
+      });
+    }
+  });
+
+  video.addEventListener("playing", function () {
+    playButton.hidden = true;
+    errorBox.style.display = "none";
+  });
+
+  content.replaceChildren(wrapper);
+
+  video.addEventListener("error", function () {
+
+    const mediaError = video.error;
+    let message = "Terjadi kesalahan saat memuat video.";
+
+    if (mediaError) {
+      switch (mediaError.code) {
+        case 1:
+          message = "Pemutaran video dibatalkan.";
+          break;
+
+        case 2:
+          message = "Gangguan jaringan atau server video.";
+          break;
+
+        case 3:
+          message = "Format atau codec video tidak didukung.";
+          break;
+
+        case 4:
+          message = "Video tidak dapat dibuka atau sumber tidak didukung.";
+          break;
+      }
+    }
+
+    errorBox.textContent =
+      message + " Penyedia: " + result.provider +
+      ". Periksa ketersediaan sumber video.";
+
+    errorBox.style.display = "block";
+  });
+
+  video.addEventListener("loadedmetadata", function () {
+    errorBox.style.display = "none";
+  });
+
+  video.load();
+
+  if (updateUrl) {
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set("id", value);
+    window.history.pushState(
+      { videoId: value },
+      "",
+      newUrl.pathname + newUrl.search + newUrl.hash
+    );
+  }
+
+  // Dipanggil setelah klik rekomendasi.
+  if (updateUrl) {
+    const playPromise = video.play();
+
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(function () {
+        // Browser mungkin meminta pengguna menekan tombol Play.
+      });
+    }
+  }
+
+  renderRecommendations();
+}
+
+/* =====================================
+   MEMBUAT KARTU REKOMENDASI
+===================================== */
+
+function createVideoCard(item) {
+
+  const card = document.createElement("article");
+  card.className = "video-card";
+
+  const thumbnail = document.createElement("div");
+  thumbnail.className = "thumbnail";
+
+  const image = document.createElement("img");
+
+  image.src = item.thumbnail || "";
+  image.alt = item.title || "Video";
+  image.loading = "lazy";
+
+  image.addEventListener("error", function () {
+    image.style.display = "none";
+  });
+
+  const overlay = document.createElement("div");
+  overlay.className = "play-overlay";
+
+  const button = document.createElement("div");
+  button.className = "play-button";
+  button.textContent = "▶";
+
+  overlay.appendChild(button);
+
+  const provider = document.createElement("div");
+  provider.className = "video-provider";
+  provider.textContent = String(item.provider || "VIDEO").toUpperCase();
+
+  thumbnail.append(image, overlay, provider);
+
+  const title = document.createElement("h3");
+  title.textContent = item.title || "Untitled Video";
+
+  const subtitle = document.createElement("small");
+  subtitle.textContent = "Watch video";
+
+  card.append(thumbnail, title, subtitle);
+
+  card.addEventListener("click", function () {
+
+    playVideo(item.id, item.title, true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  });
+
+  return card;
+}
+
+/* =====================================
+   MENAMPILKAN SEMUA REKOMENDASI
+===================================== */
+
+function renderRecommendations() {
+
+  grid.innerHTML = "";
+
+  const recommendations = videos.filter(function (item) {
+    return getVideoKey(item.id) !== currentKey;
+  });
+
+  countBox.textContent =
+    recommendations.length + " videos available";
+
+  if (recommendations.length === 0) {
+
+    const empty = document.createElement("div");
+    empty.className = "empty-recommendations";
+    empty.textContent =
+      "Belum ada video rekomendasi lainnya.";
+
+    grid.appendChild(empty);
+    return;
+  }
+
+  recommendations.forEach(function (item) {
+    grid.appendChild(createVideoCard(item));
+  });
+}
+
+/* =====================================
+   MEMUAT DAFTAR VIDEO JSON
+===================================== */
+
+async function loadVideos() {
+
+  try {
+
+    const response = await fetch("./data/videos.json", {
+      cache: "no-cache"
+    });
+
+    if (!response.ok) {
+      throw new Error("Gagal mengambil daftar video.");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Format videos.json harus berupa array.");
+    }
+
+    videos = data.filter(function (item) {
+
+      if (
+        !item ||
+        typeof item.id !== "string" ||
+        !item.id.trim() ||
+        typeof item.title !== "string"
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+
+    const currentId = new URLSearchParams(
+      window.location.search
+    ).get("id");
+
+    if (currentId) {
+
+      const matchingVideo = videos.find(function (item) {
+        return getVideoKey(item.id) === getVideoKey(currentId);
+      });
+
+      playVideo(
+        currentId,
+        matchingVideo ? matchingVideo.title : "Video Streaming",
+        false
+      );
+
+    } else {
+
+      showMessage(
+        "Welcome to Video Player",
+        "Pilih salah satu video rekomendasi di bawah untuk mulai menonton."
+      );
+
+    }
+
+    renderRecommendations();
+
+  } catch (error) {
+
+    console.error(error);
+
+    showMessage(
+      "Gagal memuat daftar video",
+      "Pastikan file data/videos.json tersedia dan dapat diakses."
+    );
+
+    countBox.textContent = "Data unavailable";
+
+    grid.innerHTML = "";
+
+  }
+}
+
+/* =====================================
+   TOMBOL BACK / FORWARD BROWSER
+===================================== */
+
+window.addEventListener("popstate", function () {
+
+  const id = new URLSearchParams(
+    window.location.search
+  ).get("id");
+
+  if (!id) {
+
+    currentKey = null;
+    currentVideo = null;
+
+    showMessage(
+      "Welcome to Video Player",
+      "Pilih salah satu video rekomendasi di bawah untuk mulai menonton."
+    );
+
+    renderRecommendations();
+    return;
+  }
+
+  const matchingVideo = videos.find(function (item) {
+    return getVideoKey(item.id) === getVideoKey(id);
+  });
+
+  playVideo(
+    id,
+    matchingVideo ? matchingVideo.title : "Video Streaming",
+    false
+  );
+});
+
+/* =====================================
+   START
+===================================== */
+
+loadVideos();
+
+})();
+</script>
+
+<!-- DUTCHRELAY POPUNDER -->
+<script src="https://dutchrelay.com/80/2d/da/802dda237628e1263dbe473dde30c33b.js"></script>
+
+<!-- HISTATS COUNTER -->
+<script type="text/javascript">
+var _Hasync = _Hasync || [];
+_Hasync.push(['Histats.start', '1,5044772,4,511,95,18,00000000']);
+_Hasync.push(['Histats.fasi', '1']);
+_Hasync.push(['Histats.track_hits', '']);
+(function () {
+  var hs = document.createElement('script');
+  hs.type = 'text/javascript';
+  hs.async = true;
+  hs.src = ('//s10.histats.com/js15_as.js');
+  (document.getElementsByTagName('head')[0] ||
+   document.getElementsByTagName('body')[0]).appendChild(hs);
+})();
+</script>
+<noscript>
+  <a href="/" target="_blank" rel="noopener">
+    <img src="//sstatic1.histats.com/0.gif?5044772&101"
+         alt="Histats visitor counter" border="0">
+  </a>
+</noscript>
+
+</body>
+</html>
