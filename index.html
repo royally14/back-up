@@ -16,14 +16,20 @@
       color: #f8fafc;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
       padding: 36px 18px;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(79,70,229,.16), transparent 48%),
+        radial-gradient(
+          ellipse at 50% 0%,
+          rgba(79,70,229,.16),
+          transparent 48%
+        ),
         #080b14;
     }
 
@@ -130,12 +136,30 @@
     }
 
     @media (max-width: 600px) {
-      body { padding: 22px 10px; }
-      .header { margin-bottom: 18px; }
-      .header h1 { font-size: 22px; }
-      .card { padding: 7px; border-radius: 13px; }
-      .player { border-radius: 8px; }
-      .state { min-height: 240px; }
+      body {
+        padding: 22px 10px;
+      }
+
+      .header {
+        margin-bottom: 18px;
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 7px;
+        border-radius: 13px;
+      }
+
+      .player {
+        border-radius: 8px;
+      }
+
+      .state {
+        min-height: 240px;
+      }
     }
   </style>
 </head>
@@ -159,11 +183,7 @@
         </div>
       </div>
 
-      <div id="error" class="error">
-        Video tidak dapat diputar. Sumber mungkin sedang tidak tersedia,
-        alamatnya salah, format tidak didukung, atau penyedia membatasi
-        pemutaran dari situs lain.
-      </div>
+      <div id="error" class="error"></div>
 
     </section>
 
@@ -180,8 +200,15 @@
     const content = document.getElementById("content");
     const errorBox = document.getElementById("error");
 
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(
+      window.location.search
+    );
+
     const videoId = params.get("id");
+
+    // =====================================
+    // MENAMPILKAN PESAN
+    // =====================================
 
     function showMessage(title, message) {
       content.innerHTML = "";
@@ -200,14 +227,19 @@
       paragraph.textContent = message;
 
       state.append(icon, heading, paragraph);
+
       content.appendChild(state);
     }
+
+    // =====================================
+    // MENGENALI SUMBER VIDEO
+    // =====================================
 
     function resolveVideo(value) {
 
       if (!value) {
         return {
-          error: "Parameter video tidak ditemukan. Tambahkan ?id= pada alamat halaman."
+          error: "Parameter video tidak ditemukan. Gunakan ?id=."
         };
       }
 
@@ -215,13 +247,13 @@
 
       if (value.length > 4096) {
         return {
-          error: "Parameter video terlalu panjang."
+          error: "URL video terlalu panjang."
         };
       }
 
-      // ==================================
-      // 1. XFREE - URL MP4 LENGKAP
-      // ==================================
+      // ===================================
+      // XFREE - URL MP4 LENGKAP
+      // ===================================
 
       if (/^https:\/\//i.test(value)) {
 
@@ -244,36 +276,48 @@
 
           }
 
-        } catch (e) {}
+        } catch (e) {
+
+          return {
+            error: "URL Xfree tidak valid."
+          };
+
+        }
 
         return {
-          error: "URL video tidak valid atau host video belum didukung."
+          error: "URL tidak didukung. Pastikan menggunakan cdn.xfree.com."
         };
       }
 
-      // ==================================
-      // 2. VIDEY - ID 9 KARAKTER
-      // ==================================
+      // ===================================
+      // VIDEY - ID 9 KARAKTER
+      // ===================================
 
       if (/^[A-Za-z0-9]{9}$/.test(value)) {
 
         return {
-          url: "https://cdn2.videy.co/" +
-            encodeURIComponent(value) + ".mp4",
+          url:
+            "https://cdn2.videy.co/" +
+            encodeURIComponent(value) +
+            ".mp4",
+
           provider: "Videy"
         };
 
       }
 
-      // ==================================
-      // 3. QU.AX - ID 5 KARAKTER
-      // ==================================
+      // ===================================
+      // QU.AX - ID 5 KARAKTER
+      // ===================================
 
       if (/^[A-Za-z0-9]{5}$/.test(value)) {
 
         return {
-          url: "https://qu.ax/" +
-            encodeURIComponent(value) + ".mp4",
+          url:
+            "https://qu.ax/" +
+            encodeURIComponent(value) +
+            ".mp4",
+
           provider: "Qu.ax"
         };
 
@@ -285,9 +329,9 @@
 
     }
 
-    // ==================================
+    // =====================================
     // MEMPROSES VIDEO
-    // ==================================
+    // =====================================
 
     const result = resolveVideo(videoId);
 
@@ -311,18 +355,59 @@
     source.type = "video/mp4";
 
     video.appendChild(source);
+
     wrapper.appendChild(video);
 
     content.replaceChildren(wrapper);
 
+    // =====================================
+    // MENANGANI KESALAHAN PEMUTARAN
+    // =====================================
+
     video.addEventListener("error", function () {
+
+      const mediaError = video.error;
+
+      let message = "Terjadi kesalahan saat memuat video.";
+
+      if (mediaError) {
+
+        switch (mediaError.code) {
+
+          case 1:
+            message = "Pemutaran video dibatalkan.";
+            break;
+
+          case 2:
+            message = "Gangguan jaringan atau server video.";
+            break;
+
+          case 3:
+            message = "Format atau codec video tidak didukung.";
+            break;
+
+          case 4:
+            message = "Video tidak dapat dibuka atau sumber tidak didukung.";
+            break;
+
+        }
+
+      }
+
+      errorBox.textContent =
+        message +
+        " Penyedia: " + result.provider +
+        ". Periksa ketersediaan sumber video.";
+
       errorBox.style.display = "block";
+
     });
 
     video.addEventListener("loadedmetadata", function () {
       errorBox.style.display = "none";
     });
 
+    // Memulai pemuatan video
     video.load();
 
   })();
