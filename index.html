@@ -1,289 +1,231 @@
-<?php
-declare(strict_types=1);
-
-/*
- * VIDEO LANDING PAGE
- * Upload file ini sebagai: public_html/index.php
- */
-
-function escapeHtml(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
-
-function getVideoSource(string $id): array
-{
-    $id = trim($id);
-
-    if ($id === '') {
-        return ['url' => '', 'message' => 'Parameter video tidak ditemukan.'];
-    }
-
-    if (strlen($id) > 2048) {
-        return ['url' => '', 'message' => 'Alamat video terlalu panjang.'];
-    }
-
-    /*
-     * XFREE
-     * Format: ?id=https://cdn.xfree.com/.../video.mp4
-     */
-    if (preg_match('~^https://cdn\.xfree\.com/.+\.mp4$~i', $id)) {
-        $parts = parse_url($id);
-
-        if (
-            is_array($parts) &&
-            strtolower($parts['host'] ?? '') === 'cdn.xfree.com' &&
-            strtolower($parts['scheme'] ?? '') === 'https' &&
-            !isset($parts['user']) &&
-            !isset($parts['pass']) &&
-            !isset($parts['port'])
-        ) {
-            return ['url' => $id, 'message' => ''];
-        }
-
-        return ['url' => '', 'message' => 'URL Xfree tidak valid.'];
-    }
-
-    /*
-     * VIDEY
-     * ID contoh: uJ8p52tB1 (9 karakter)
-     */
-    if (preg_match('/^[A-Za-z0-9]{9}$/', $id)) {
-        return [
-            'url' => 'https://cdn2.videy.co/' . rawurlencode($id) . '.mp4',
-            'message' => ''
-        ];
-    }
-
-    /*
-     * QU.AX
-     * ID contoh: 2x7ZJ (5 karakter)
-     */
-    if (preg_match('/^[A-Za-z0-9]{5}$/', $id)) {
-        return [
-            'url' => 'https://qu.ax/' . rawurlencode($id) . '.mp4',
-            'message' => ''
-        ];
-    }
-
-    return [
-        'url' => '',
-        'message' => 'Format ID atau URL belum dikenali.'
-    ];
-}
-
-$id = isset($_GET['id']) && is_string($_GET['id']) ? $_GET['id'] : '';
-$video = getVideoSource($id);
-$videoUrl = $video['url'];
-$errorMessage = $video['message'];
-?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#090d18">
-    <title>Video Player</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 30px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #090d18;
-            color: #f8fafc;
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .page {
-            width: 100%;
-            max-width: 920px;
-        }
-
-        .heading {
-            margin-bottom: 22px;
-            text-align: center;
-        }
-
-        .heading h1 {
-            margin: 0;
-            font-size: 25px;
-            font-weight: 700;
-            letter-spacing: .2px;
-        }
-
-        .heading p {
-            margin: 9px 0 0;
-            color: #94a3b8;
-            font-size: 14px;
-        }
-
-        .player-card {
-            padding: 12px;
-            overflow: hidden;
-            border: 1px solid #263247;
-            border-radius: 18px;
-            background: #111827;
-            box-shadow: 0 18px 55px rgba(0, 0, 0, .35);
-        }
-
-        .video-box {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            overflow: hidden;
-            border-radius: 11px;
-            background: #000;
-        }
-
-        video {
-            display: block;
-            width: 100%;
-            height: 100%;
-            background: #000;
-            object-fit: contain;
-        }
-
-        .message {
-            min-height: 270px;
-            padding: 35px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        .message .symbol {
-            width: 54px;
-            height: 54px;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: #263247;
-            color: #cbd5e1;
-            font-size: 25px;
-        }
-
-        .message h2 {
-            margin: 0 0 9px;
-            font-size: 19px;
-        }
-
-        .message p {
-            max-width: 480px;
-            margin: 0;
-            color: #94a3b8;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .video-error {
-            display: none;
-            padding: 13px 15px;
-            margin-top: 12px;
-            border-radius: 9px;
-            background: #3b1d27;
-            color: #fecdd3;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .footer {
-            margin-top: 16px;
-            color: #64748b;
-            font-size: 12px;
-            text-align: center;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 20px 10px;
-                align-items: flex-start;
-            }
-
-            .heading {
-                margin: 12px 0 18px;
-            }
-
-            .heading h1 {
-                font-size: 21px;
-            }
-
-            .player-card {
-                padding: 7px;
-                border-radius: 13px;
-            }
-
-            .video-box {
-                border-radius: 8px;
-            }
-
-            .message {
-                min-height: 230px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b14">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Video Player</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: #080b14;
+      color: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 36px 18px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(79,70,229,.16), transparent 48%),
+        #080b14;
+    }
+    .page {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header { text-align: center; margin: 4px 0 24px; }
+    .header h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+    .header p { margin: 9px 0 0; color: #9aa7bd; font-size: 14px; }
+    .card {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #273248;
+      border-radius: 18px;
+      background: #111827;
+      box-shadow: 0 22px 65px rgba(0,0,0,.32);
+    }
+    .player {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 11px;
+      background: #000;
+    }
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .state {
+      min-height: 300px;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .state-icon {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 17px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #202c43;
+      color: #c7d2fe;
+      font-size: 27px;
+      font-weight: 700;
+    }
+    .state h2 { margin: 0 0 9px; font-size: 20px; }
+    .state p {
+      max-width: 520px;
+      margin: 0;
+      color: #9aa7bd;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .error {
+      display: none;
+      margin-top: 13px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: #3a1d29;
+      color: #fecdd3;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .footer {
+      margin-top: 16px;
+      color: #738097;
+      text-align: center;
+      font-size: 12px;
+    }
+    @media (max-width: 600px) {
+      body { padding: 22px 10px; }
+      .header { margin-bottom: 18px; }
+      .header h1 { font-size: 22px; }
+      .card { padding: 7px; border-radius: 13px; }
+      .player { border-radius: 8px; }
+      .state { min-height: 240px; }
+    }
+  </style>
 </head>
-
 <body>
-    <main class="page">
-        <header class="heading">
-            <h1>Video Player</h1>
-            <p>Watch your video online</p>
-        </header>
+  <main class="page">
+    <header class="header">
+      <h1>Video Player</h1>
+      <p>Watch your video online</p>
+    </header>
 
-        <section class="player-card">
-            <?php if ($videoUrl !== ''): ?>
-                <div class="video-box">
-                    <video
-                        id="videoPlayer"
-                        controls
-                        playsinline
-                        preload="metadata"
-                    >
-                        <source src="<?= escapeHtml($videoUrl) ?>" type="video/mp4">
-                        Browser Anda tidak mendukung pemutar video.
-                    </video>
-                </div>
+    <section class="card" aria-label="Video player">
+      <div id="content">
+        <div class="state">
+          <div class="state-icon">▶</div>
+          <h2>Memuat video</h2>
+          <p>Mohon tunggu sebentar.</p>
+        </div>
+      </div>
+      <div id="error" class="error">
+        Video tidak dapat diputar. Sumber mungkin sedang tidak tersedia,
+        alamatnya salah, atau penyedia membatasi pemutaran dari situs lain.
+      </div>
+    </section>
 
-                <div id="videoError" class="video-error">
-                    Video tidak dapat dimuat. Sumber mungkin sedang tidak tersedia
-                    atau membatasi pemutaran dari situs lain.
-                </div>
-            <?php else: ?>
-                <div class="message">
-                    <div class="symbol">!</div>
-                    <h2>Video tidak tersedia</h2>
-                    <p><?= escapeHtml($errorMessage) ?> Periksa kembali URL yang Anda masukkan.</p>
-                </div>
-            <?php endif; ?>
-        </section>
+    <footer class="footer">Video disediakan oleh sumber aslinya.</footer>
+  </main>
 
-        <footer class="footer">
-            Video disediakan oleh sumber aslinya.
-        </footer>
-    </main>
+  <script>
+    (function () {
+      "use strict";
 
-    <?php if ($videoUrl !== ''): ?>
-    <script>
-        const player = document.getElementById('videoPlayer');
-        const errorBox = document.getElementById('videoError');
+      const content = document.getElementById("content");
+      const errorBox = document.getElementById("error");
+      const id = new URLSearchParams(window.location.search).get("id");
 
-        player.addEventListener('error', function () {
-            errorBox.style.display = 'block';
-        });
-    </script>
-    <?php endif; ?>
+      function showMessage(title, message) {
+        content.innerHTML = "";
+        const state = document.createElement("div");
+        state.className = "state";
+
+        const icon = document.createElement("div");
+        icon.className = "state-icon";
+        icon.textContent = "!";
+
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = message;
+
+        state.append(icon, heading, paragraph);
+        content.appendChild(state);
+      }
+
+      function resolveVideo(value) {
+        if (!value) {
+          return { error: "Parameter video tidak ditemukan. Tambahkan ?id= pada alamat halaman." };
+        }
+
+        value = value.trim();
+
+        if (value.length > 2048) {
+          return { error: "Parameter video terlalu panjang." };
+        }
+
+        // Xfree: menerima URL MP4 lengkap dari host yang ditentukan.
+        if (/^https:\/\//i.test(value)) {
+          try {
+            const parsed = new URL(value);
+            if (
+              parsed.protocol === "https:" &&
+              parsed.hostname.toLowerCase() === "cdn.xfree.com" &&
+              !parsed.username &&
+              !parsed.password &&
+              /\.mp4$/i.test(parsed.pathname)
+            ) {
+              return { url: parsed.href };
+            }
+          } catch (_) {}
+          return { error: "URL video tidak valid atau sumber belum didukung." };
+        }
+
+        // Videy: ID 9 karakter, misalnya uJ8p52tB1.
+        if (/^[A-Za-z0-9]{9}$/.test(value)) {
+          return { url: "https://cdn2.videy.co/" + encodeURIComponent(value) + ".mp4" };
+        }
+
+        // Qu.ax: ID 5 karakter, misalnya 2x7ZJ.
+        if (/^[A-Za-z0-9]{5}$/.test(value)) {
+          return { url: "https://qu.ax/" + encodeURIComponent(value) + ".mp4" };
+        }
+
+        return { error: "Format ID atau URL video tidak dikenali." };
+      }
+
+      const result = resolveVideo(id);
+
+      if (result.error) {
+        showMessage("Video tidak tersedia", result.error);
+        return;
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "player";
+
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+
+      const source = document.createElement("source");
+      source.src = result.url;
+      source.type = "video/mp4";
+
+      video.appendChild(source);
+      wrapper.appendChild(video);
+      content.replaceChildren(wrapper);
+
+      video.addEventListener("error", function () {
+        errorBox.style.display = "block";
+      });
+    })();
+  </script>
 </body>
 </html>
