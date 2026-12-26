@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Beautiful Summer Moments",
+    "id": "2RUb0Ci91",
+    "provider": "Videy",
+    "thumbnail": "images/video1.jpg"
+  },
+  {
+    "title": "Amazing Daily Moments",
+    "id": "Ab123",
+    "provider": "Qu.ax",
+    "thumbnail": "images/video2.jpg"
+  },
+  {
+    "title": "Amazing Video Collection",
+    "id": "https://cdn.xfree.com/xfree-prod/8/c/2/8c2a3516-edd7-4941-99b9-3fe047eafde2/full-d.mp4",
+    "provider": "Xfree",
+    "thumbnail": "images/video3.jpg"
+  },
+  {
+    "title": "Wonderful Lifestyle Video",
+    "id": "ABC123xyz",
+    "provider": "Videy",
+    "thumbnail": "images/video4.jpg"
+  }
+]
