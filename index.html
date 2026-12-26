@@ -1,187 +1,50 @@
-<?php
-declare(strict_types=1);
+        <header class="heading">
+            <h1>Video Player</h1>
+            <p>Watch your video online</p>
+        </header>
 
-/*
- * Landing page video multi-sumber
- * Simpan sebagai: public_html/index.php
- */
+        <section class="player-card">
+            <?php if ($videoUrl !== ''): ?>
+                <div class="video-box">
+                    <video
+                        id="videoPlayer"
+                        controls
+                        playsinline
+                        preload="metadata"
+                    >
+                        <source src="<?= escapeHtml($videoUrl) ?>" type="video/mp4">
+                        Browser Anda tidak mendukung pemutar video.
+                    </video>
+                </div>
 
-function h(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
+                <div id="videoError" class="video-error">
+                    Video tidak dapat dimuat. Sumber mungkin sedang tidak tersedia
+                    atau membatasi pemutaran dari situs lain.
+                </div>
+            <?php else: ?>
+                <div class="message">
+                    <div class="symbol">!</div>
+                    <h2>Video tidak tersedia</h2>
+                    <p><?= escapeHtml($errorMessage) ?> Periksa kembali URL yang Anda masukkan.</p>
+                </div>
+            <?php endif; ?>
+        </section>
 
-function resolveVideo(string $id): array
-{
-    $id = trim($id);
+        <footer class="footer">
+            Video disediakan oleh sumber aslinya.
+        </footer>
+    </main>
 
-    if ($id === '') {
-        return ['url' => null, 'error' => 'Parameter video belum diberikan.'];
-    }
+    <?php if ($videoUrl !== ''): ?>
+    <script>
+        const player = document.getElementById('videoPlayer');
+        const errorBox = document.getElementById('videoError');
 
-    // Batasi panjang input untuk menghindari input yang tidak wajar.
-    if (strlen($id) > 2048) {
-        return ['url' => null, 'error' => 'Parameter video terlalu panjang.'];
-    }
-
-    // Xfree: pengguna memberikan URL MP4 lengkap.
-    if (filter_var($id, FILTER_VALIDATE_URL)) {
-        $parts = parse_url($id);
-
-        if (
-            !$parts ||
-            strtolower($parts['scheme'] ?? '') !== 'https' ||
-            strtolower($parts['host'] ?? '') !== 'cdn.xfree.com' ||
-            isset($parts['user']) ||
-            isset($parts['pass']) ||
-            isset($parts['port']) ||
-            !preg_match('~\.mp4$~i', $parts['path'] ?? '')
-        ) {
-            return ['url' => null, 'error' => 'URL video tidak didukung.'];
-        }
-
-        return ['url' => $id, 'error' => null];
-    }
-
-    // Videy: ID pendek dipetakan ke pola URL CDN Videy.
-    if (preg_match('/^[A-Za-z0-9_-]{6,40}$/', $id)) {
-        // ID contoh Videy: uJ8p52tB1
-        if (strlen($id) >= 8) {
-            return [
-                'url' => 'https://cdn2.videy.co/' . rawurlencode($id) . '.mp4',
-                'error' => null
-            ];
-        }
-    }
-
-    // Qu.ax: ID pendek dipetakan ke URL MP4 Qu.ax.
-    if (preg_match('/^[A-Za-z0-9_-]{4,40}$/', $id)) {
-        return [
-            'url' => 'https://qu.ax/' . rawurlencode($id) . '.mp4',
-            'error' => null
-        ];
-    }
-
-    return ['url' => null, 'error' => 'Format ID atau URL video tidak dikenali.'];
-}
-
-$id = isset($_GET['id']) && is_string($_GET['id']) ? $_GET['id'] : '';
-$result = resolveVideo($id);
-$videoUrl = $result['url'];
-$errorMessage = $result['error'];
-?>
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <title>Video Player</title>
-    <meta name="description" content="Pemutar video online.">
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #090d18;
-            --panel: #111827;
-            --muted: #9ca3af;
-            --text: #f9fafb;
-            --accent: #6366f1;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 24px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background:
-                radial-gradient(ellipse at top, rgba(79,70,229,.20), transparent 55%),
-                var(--bg);
-            color: var(--text);
-            font-family: Arial, Helvetica, sans-serif;
-        }
-        .container { width: min(100%, 900px); }
-        .header { text-align: center; margin-bottom: 20px; }
-        .brand { font-size: 22px; font-weight: 700; letter-spacing: .3px; }
-        .subtitle { margin-top: 8px; color: var(--muted); font-size: 14px; }
-        .player-card {
-            overflow: hidden;
-            padding: 14px;
-            border: 1px solid rgba(255,255,255,.09);
-            border-radius: 18px;
-            background: rgba(17,24,39,.94);
-            box-shadow: 0 24px 70px rgba(0,0,0,.35);
-        }
-        .video-wrap {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            overflow: hidden;
-            border-radius: 12px;
-            background: #000;
-        }
-        video {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            background: #000;
-        }
-        .empty {
-            min-height: 260px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 28px 18px;
-            color: var(--muted);
-        }
-        .empty strong { color: var(--text); font-size: 18px; margin-bottom: 9px; }
-        .footer { text-align: center; margin-top: 16px; color: #6b7280; font-size: 12px; }
-        @media (max-width: 600px) {
-            body { padding: 16px 10px; }
-            .player-card { padding: 8px; border-radius: 14px; }
-            .brand { font-size: 19px; }
-        }
-    </style>
-</head>
-<body>
-<main class="container">
-    <header class="header">
-        <div class="brand">Video Player</div>
-        <div class="subtitle">Pemutar video online</div>
-    </header>
-
-    <section class="player-card" aria-label="Pemutar video">
-        <?php if ($videoUrl !== null): ?>
-            <div class="video-wrap">
-                <video
-                    controls
-                    playsinline
-                    preload="metadata"
-                    poster=""
-                >
-                    <source src="<?= h($videoUrl) ?>" type="video/mp4">
-                    Browser Anda tidak mendukung pemutaran video HTML5.
-                </video>
-            </div>
-            <noscript>
-                <p>Aktifkan JavaScript pada browser agar semua fitur halaman berjalan.</p>
-            </noscript>
-        <?php else: ?>
-            <div class="empty">
-                <strong>Video tidak tersedia</strong>
-                <span><?= h($errorMessage ?? 'Parameter video tidak valid.') ?></span>
-                <span style="margin-top:12px;font-size:13px">
-                    Pastikan alamat yang Anda buka memiliki parameter <code>?id=</code>.
-                </span>
-            </div>
-        <?php endif; ?>
-    </section>
-
-    <footer class="footer">Video hanya dapat diputar jika sumber mengizinkan akses dari browser.</footer>
-</main>
+        player.addEventListener('error', function () {
+            errorBox.style.display = 'block';
+        });
+    </script>
+    <?php endif; ?>
 </body>
 </html>
+
